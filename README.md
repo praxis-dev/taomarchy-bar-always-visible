@@ -1,4 +1,4 @@
-# omarchy-bar-always-visible
+# taomarchy-bar-always-visible
 
 Keeps Omarchy's top bar on screen when an app goes fullscreen. The app fills
 everything below the bar instead of covering it.
@@ -16,13 +16,13 @@ everything below the bar instead of covering it.
 ## Install
 
 ```bash
-git clone https://github.com/praxis-dev/omarchy-bar-always-visible ~/.local/share/omarchy-bar-always-visible
+git clone https://github.com/praxis-dev/taomarchy-bar-always-visible ~/.local/share/taomarchy-bar-always-visible
 ```
 
 Add this line to `~/.config/hypr/bindings.lua`:
 
 ```lua
-dofile(os.getenv("HOME") .. "/.local/share/omarchy-bar-always-visible/bar-always-visible.lua")
+dofile(os.getenv("HOME") .. "/.local/share/taomarchy-bar-always-visible/bar-always-visible.lua")
 ```
 
 Then apply and check:
