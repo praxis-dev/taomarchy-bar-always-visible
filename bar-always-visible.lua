@@ -39,11 +39,47 @@ local function set_state(window, internal, client)
   hl.dispatch(hl.dsp.window.fullscreen_state({ internal = internal, client = client, window = window }))
 end
 
+-- The part of a monitor that the bar and other panels leave free.
+function M.free_area(monitor)
+  local scale = monitor.scale or 1
+  local reserved = monitor.reserved or {}
+  local left, top = reserved.left or 0, reserved.top or 0
+  return {
+    x = monitor.position.x + left,
+    y = monitor.position.y + top,
+    width = math.floor(monitor.size.width / scale + 0.5) - left - (reserved.right or 0),
+    height = math.floor(monitor.size.height / scale + 0.5) - top - (reserved.bottom or 0),
+  }
+end
+
+-- A floating window larger than the free area of its screen is sized and
+-- placed to fill it. That is a window switched to floating while fullscreen:
+-- when it leaves fullscreen, Hyprland gives it the size of the whole screen
+-- and centers it below the bar, so its top lies under the bar and its bottom
+-- is off the screen. Smaller floating windows are left where they are.
+function M.fit(window)
+  if not window.floating or window.fullscreen ~= NONE or not window.monitor then
+    return
+  end
+  local area = M.free_area(window.monitor)
+  local width, height = window.size.x, window.size.y
+  if width <= area.width and height <= area.height then
+    return
+  end
+  width, height = math.min(width, area.width), math.min(height, area.height)
+  local x = math.max(area.x, math.min(window.at.x, area.x + area.width - width))
+  local y = math.max(area.y, math.min(window.at.y, area.y + area.height - height))
+  local selector = "address:" .. window.address
+  hl.dispatch(hl.dsp.window.resize({ x = width, y = height, window = selector }))
+  hl.dispatch(hl.dsp.window.move({ x = x, y = y, window = selector }))
+end
+
 function M.update(window)
   if not window or not window.mapped then
     return
   end
   local address = window.address
+  M.fit(window)
 
   if window.fullscreen == FULLSCREEN and not M.keeps_real_fullscreen(window) then
     if held[address] then

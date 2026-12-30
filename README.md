@@ -46,6 +46,12 @@ At the top of `bar-always-visible.lua`:
   workspace, so it sits flush against the bar. This also applies to windows
   maximized by hand (Full width, SUPER + ALT + F). Set to `false` to keep them.
 
+## Floating windows
+
+A window switched to floating while fullscreen (SUPER + T) comes out of
+fullscreen as a floating window that fills the screen below the bar. Hyprland
+alone gives it the size of the whole screen, with its top under the bar.
+
 ## How it works
 
 Hyprland keeps two fullscreen states per window: the one it lays the window
